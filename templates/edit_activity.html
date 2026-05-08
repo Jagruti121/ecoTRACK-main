@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Activity | EcoTrack</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dark">
+
+<div class="activity-content" style="max-width:600px;margin:40px auto;">
+
+  <section class="card">
+    <h3>Edit Activity</h3>
+
+    <form method="POST" class="activity-form">
+      <select name="category" required>
+        <option value="Commute" {{ 'selected' if activity.title=='Commute' else '' }}>🚴 Commute</option>
+        <option value="Energy" {{ 'selected' if activity.title=='Energy' else '' }}>⚡ Energy</option>
+        <option value="Water" {{ 'selected' if activity.title=='Water' else '' }}>💧 Water</option>
+        <option value="Recycling" {{ 'selected' if activity.title=='Recycling' else '' }}>♻️ Recycling</option>
+      </select>
+
+      <input type="number" name="value" step="0.1"
+             value="{{ activity.co2 }}"
+             placeholder="Carbon Units" required>
+
+      <button class="btn-green">Update Activity</button>
+      <a href="/activity-tracking" class="side-link" style="display:inline-block;margin-top:10px;">Cancel</a>
+    </form>
+  </section>
+
+</div>
+
+</body>
+</html>

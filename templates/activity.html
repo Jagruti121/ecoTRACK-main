@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Log Activity | EcoTrack</title>
+
+  <!-- GLOBAL CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dark">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+  <div class="nav-left">
+    <h3>🌿 EcoTrack</h3>
+  </div>
+
+  <div class="nav-right">
+    <a href="/">Home</a>
+    <a href="/features">Features</a>
+    <a href="/how-it-works">How It Works</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+
+    {% if session.user_id %}
+      <div class="profile">
+        <img src="https://i.pravatar.cc/40" onclick="toggleMenu()">
+        <div id="menu">
+          <a href="/dashboard">Dashboard</a>
+          <a href="/activity" class="active">Log Activity</a>
+          <a href="/leaderboard">Leaderboard</a>
+          <a href="/profile">Profile</a>
+          <a href="/logout" class="logout">Logout</a>
+        </div>
+      </div>
+    {% else %}
+      <a href="/login" class="btn-outline">Login</a>
+      <a href="/signup" class="btn-fill">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ================= ACTIVITY FORM ================= -->
+<section class="auth-box">
+  <h2>Log Eco Activity 🌱</h2>
+
+  <form method="POST">
+    <select name="category" required>
+      <option value="">Select Category</option>
+      <option value="travel">🚗 Travel (km)</option>
+      <option value="energy">⚡ Energy (units)</option>
+      <option value="food">🍽 Food (meals)</option>
+      <option value="shopping">🛍 Shopping (items)</option>
+    </select>
+
+    <input
+      type="number"
+      step="0.1"
+      name="value"
+      placeholder="Enter value"
+      required
+    >
+
+    <button type="submit">Add Activity</button>
+  </form>
+</section>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+function toggleMenu(){
+  document.getElementById("menu").classList.toggle("show");
+}
+</script>
+
+</body>
+</html>

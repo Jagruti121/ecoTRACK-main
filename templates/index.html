@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EcoTrack | Your Greener Future Starts Here</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EcoTrack - AI-powered carbon footprint tracking for a sustainable future. Join our eco-friendly community and make a real impact.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ===== HOMEPAGE SPECIFIC OVERRIDES ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body.dark {
+      font-family: 'Inter', sans-serif;
+      background: #030712;
+      color: #e5e7eb;
+      overflow-x: hidden;
+    }
+
+    /* NAVBAR */
+    .home-nav {
+      height: 72px;
+      padding: 0 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(3, 7, 18, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+    }
+    .home-nav .logo {
+      font-size: 22px; font-weight: 700;
+      color: #22c55e;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .home-nav .logo span { font-size: 24px; }
+    .home-nav .nav-links {
+      display: flex; align-items: center; gap: 32px;
+    }
+    .home-nav .nav-links a {
+      color: #94a3b8; text-decoration: none;
+      font-size: 14px; font-weight: 500;
+      transition: color 0.3s;
+    }
+    .home-nav .nav-links a:hover { color: #e5e7eb; }
+    .home-nav .nav-links a.active { color: #22c55e; }
+    .home-nav .nav-actions {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .btn-ghost {
+      padding: 10px 20px; border-radius: 10px;
+      background: transparent; border: 1px solid rgba(255,255,255,0.12);
+      color: #e5e7eb; font-weight: 500; font-size: 14px;
+      cursor: pointer; transition: all 0.3s;
+      text-decoration: none;
+    }
+    .btn-ghost:hover { border-color: #22c55e; color: #22c55e; }
+    .btn-primary-glow {
+      padding: 10px 24px; border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border: none; color: #fff; font-weight: 600;
+      font-size: 14px; cursor: pointer; transition: all 0.3s;
+      box-shadow: 0 4px 20px rgba(34,197,94,0.3);
+      text-decoration: none;
+    }
+    .btn-primary-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(34,197,94,0.4);
+    }
+
+    /* HERO SECTION */
+    .home-hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 5% 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .home-hero::before {
+      content: '';
+      position: absolute; top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle at 30% 40%, rgba(34,197,94,0.12), transparent 50%),
+                  radial-gradient(circle at 70% 60%, rgba(59,130,246,0.08), transparent 50%);
+      animation: heroPulse 8s ease-in-out infinite alternate;
+    }
+    @keyframes heroPulse {
+      0% { transform: scale(1) rotate(0deg); }
+      100% { transform: scale(1.1) rotate(5deg); }
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 18px; border-radius: 50px;
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.2);
+      color: #22c55e; font-size: 13px; font-weight: 500;
+      margin-bottom: 28px;
+      position: relative;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #22c55e;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .home-hero h1 {
+      font-size: clamp(40px, 5vw, 68px);
+      font-weight: 800; line-height: 1.1;
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .home-hero h1 .gradient-text {
+      background: linear-gradient(135deg, #22c55e 0%, #3b82f6 50%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .home-hero p {
+      font-size: 18px; line-height: 1.7;
+      color: #94a3b8; max-width: 600px;
+      margin: 0 auto 40px;
+      position: relative;
+    }
+    .hero-actions {
+      display: flex; gap: 16px;
+      justify-content: center;
+      position: relative;
+    }
+    .hero-actions .btn-primary-glow {
+      padding: 14px 32px; font-size: 16px; border-radius: 12px;
+    }
+    .hero-actions .btn-ghost {
+      padding: 14px 28px; font-size: 16px; border-radius: 12px;
+    }
+    .hero-stats {
+      display: flex; justify-content: center; gap: 60px;
+      margin-top: 80px;
+      position: relative;
+    }
+    .hero-stat {
+      text-align: center;
+    }
+    .hero-stat .number {
+      font-size: 36px; font-weight: 800;
+      background: linear-gradient(135deg, #22c55e, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-stat .label {
+      font-size: 14px; color: #64748b; margin-top: 4px;
+    }
+
+    /* FEATURES SECTION */
+    .home-section {
+      padding: 100px 5%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+    .section-header .tag {
+      display: inline-block;
+      padding: 6px 16px; border-radius: 50px;
+      background: rgba(34,197,94,0.1);
+      color: #22c55e; font-size: 13px;
+      font-weight: 600; text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    .section-header h2 {
+      font-size: 36px; font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .section-header p {
+      font-size: 16px; color: #94a3b8;
+      max-width: 600px; margin: 0 auto;
+    }
+
+    /* FEATURE CARDS */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .feature-card {
+      padding: 36px 28px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, rgba(34,197,94,0.06), transparent);
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .feature-card:hover {
+      border-color: rgba(34,197,94,0.3);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .feature-icon.green { background: rgba(34,197,94,0.15); }
+    .feature-icon.blue { background: rgba(59,130,246,0.15); }
+    .feature-icon.purple { background: rgba(139,92,246,0.15); }
+    .feature-icon.amber { background: rgba(245,158,11,0.15); }
+    .feature-icon.rose { background: rgba(244,63,94,0.15); }
+    .feature-icon.cyan { background: rgba(6,182,212,0.15); }
+    .feature-card h3 {
+      font-size: 18px; font-weight: 600;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .feature-card p {
+      font-size: 14px; color: #94a3b8;
+      line-height: 1.7;
+      position: relative;
+    }
+
+    /* HOW IT WORKS */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      counter-reset: step;
+    }
+    .step-card {
+      text-align: center;
+      padding: 32px 20px;
+      position: relative;
+    }
+    .step-card::before {
+      counter-increment: step;
+      content: counter(step);
+      display: flex; align-items: center; justify-content: center;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff; font-weight: 700; font-size: 18px;
+      margin: 0 auto 20px;
+    }
+    .step-card h3 {
+      font-size: 16px; margin-bottom: 8px;
+    }
+    .step-card p {
+      font-size: 13px; color: #64748b; line-height: 1.6;
+    }
+
+    /* CTA SECTION */
+    .home-cta {
+      margin: 0 5% 100px;
+      padding: 80px 60px;
+      border-radius: 32px;
+      background: linear-gradient(135deg, #064e3b 0%, #1e3a5f 100%);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .home-cta::before {
+      content: '';
+      position: absolute;
+      top: -100px; right: -100px;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: rgba(34,197,94,0.15);
+      filter: blur(80px);
+    }
+    .home-cta h2 {
+      font-size: 36px; font-weight: 700;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .home-cta p {
+      font-size: 16px; color: #94a3b8;
+      max-width: 500px; margin: 0 auto 32px;
+      position: relative;
+    }
+    .home-cta .btn-primary-glow {
+      padding: 16px 40px; font-size: 16px;
+      border-radius: 14px;
+      position: relative;
+    }
+
+    /* FOOTER */
+    .home-footer {
+      padding: 60px 5% 30px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .footer-content {
+      max-width: 1200px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+    .footer-brand .logo { font-size: 20px; font-weight: 700; color: #22c55e; margin-bottom: 12px; }
+    .footer-brand p { font-size: 14px; color: #64748b; line-height: 1.7; }
+    .footer-col h4 {
+      font-size: 14px; font-weight: 600;
+      color: #e5e7eb; margin-bottom: 16px;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .footer-col a {
+      display: block; font-size: 14px;
+      color: #64748b; text-decoration: none;
+      margin-bottom: 10px; transition: color 0.3s;
+    }
+    .footer-col a:hover { color: #22c55e; }
+    .footer-bottom {
+      max-width: 1200px; margin: 0 auto;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex; justify-content: space-between;
+      align-items: center;
+      font-size: 13px; color: #475569;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .feature-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-content { grid-template-columns: 1fr 1fr; }
+      .home-nav .nav-links { display: none; }
+      .hero-stats { gap: 30px; flex-wrap: wrap; }
+    }
+    @media (max-width: 600px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .footer-content { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; align-items: center; }
+      .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+    }
+  </style>
+</head>
+
+<body class="dark">
+
+<!-- NAVBAR -->
+<nav class="home-nav" id="homeNav">
+  <div class="logo">
+    <span>🌿</span> EcoTrack
+  </div>
+  <div class="nav-links">
+    <a href="/" class="active">Home</a>
+    <a href="/features">Features</a>
+    <a href="/how-it-works">How It Works</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+  </div>
+  <div class="nav-actions">
+    {% if session.user_id %}
+      <a href="/dashboard" class="btn-primary-glow">Dashboard</a>
+    {% else %}
+      <a href="/login" class="btn-ghost">Log In</a>
+      <a href="/login" class="btn-primary-glow">Get Started</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="home-hero" id="hero">
+  <div>
+    <div class="hero-badge">
+      <span class="dot"></span>
+      AI-Powered Sustainability Platform
+    </div>
+    <h1>
+      Make Every Action<br>
+      <span class="gradient-text">Count for the Planet</span>
+    </h1>
+    <p>
+      Track your carbon footprint, earn rewards for sustainable choices,
+      and join a global community working towards a greener tomorrow.
+    </p>
+    <div class="hero-actions">
+      {% if session.user_id %}
+        <a href="/dashboard" class="btn-primary-glow">Go to Dashboard</a>
+      {% else %}
+        <a href="/login" class="btn-primary-glow">Start Your Journey →</a>
+        <a href="/features" class="btn-ghost">Explore Features</a>
+      {% endif %}
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="number">10K+</div>
+        <div class="label">Active Users</div>
+      </div>
+      <div class="hero-stat">
+        <div class="number">45T</div>
+        <div class="label">CO₂ Reduced</div>
+      </div>
+      <div class="hero-stat">
+        <div class="number">5K+</div>
+        <div class="label">Trees Planted</div>
+      </div>
+      <div class="hero-stat">
+        <div class="number">98%</div>
+        <div class="label">Satisfaction</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section class="home-section" id="features">
+  <div class="section-header">
+    <span class="tag">Features</span>
+    <h2>Everything You Need to Go Green</h2>
+    <p>Powered by AI and community-driven insights to help you make sustainable choices every day.</p>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon green">📊</div>
+      <h3>Carbon Calculator</h3>
+      <p>Precisely track your daily carbon emissions across travel, energy, food, and shopping categories.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon blue">🏆</div>
+      <h3>Gamified Challenges</h3>
+      <p>Complete eco-friendly challenges, earn points, and climb the leaderboard while helping the planet.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon purple">🌍</div>
+      <h3>Earth Visualization</h3>
+      <p>Interactive 3D globe showing real-time environmental data and your personal impact zones.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon amber">📈</div>
+      <h3>Activity Tracking</h3>
+      <p>Monitor your eco-activities with beautiful charts and get AI insights on reducing your footprint.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon rose">🤝</div>
+      <h3>Community Hub</h3>
+      <p>Share tips, join events and connect with eco-warriors from around the world.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon cyan">🎁</div>
+      <h3>Rewards System</h3>
+      <p>Redeem points for real-world rewards like tree planting, eco badges, and more.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="home-section" id="howItWorks">
+  <div class="section-header">
+    <span class="tag">How It Works</span>
+    <h2>Start in Minutes</h2>
+    <p>Getting started with EcoTrack is simple and takes less than a minute.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <h3>Sign Up with Google</h3>
+      <p>Quick one-click sign-in with your Google account. No forms to fill.</p>
+    </div>
+    <div class="step-card">
+      <h3>Track Your Impact</h3>
+      <p>Log daily activities and let our AI calculate your carbon footprint automatically.</p>
+    </div>
+    <div class="step-card">
+      <h3>Complete Challenges</h3>
+      <p>Take on eco-friendly challenges, earn points and compete on the leaderboard.</p>
+    </div>
+    <div class="step-card">
+      <h3>Make a Difference</h3>
+      <p>Redeem your points for real-world environmental rewards and see your impact grow.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="home-cta" id="cta">
+  <h2>Ready to Make a Difference?</h2>
+  <p>Join thousands of eco-conscious individuals tracking their impact and building a sustainable future together.</p>
+  {% if session.user_id %}
+    <a href="/dashboard" class="btn-primary-glow">Go to Dashboard</a>
+  {% else %}
+    <a href="/login" class="btn-primary-glow">Get Started Free →</a>
+  {% endif %}
+</section>
+
+<!-- FOOTER -->
+<footer class="home-footer">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <div class="logo">🌿 EcoTrack</div>
+      <p>AI-powered sustainability tracking platform helping individuals and communities reduce their environmental impact.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="/features">Features</a>
+      <a href="/calculator">Carbon Calculator</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/community">Community</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="/about">About Us</a>
+      <a href="/how-it-works">How It Works</a>
+      <a href="/contact">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Connect</h4>
+      <a href="#">Twitter</a>
+      <a href="#">GitHub</a>
+      <a href="#">Discord</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 EcoTrack. All rights reserved.</span>
+    <span>Built with 💚 for the planet</span>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('homeNav');
+    if (window.scrollY > 20) {
+      nav.style.background = 'rgba(3, 7, 18, 0.95)';
+      nav.style.boxShadow = '0 4px 30px rgba(0,0,0,0.3)';
+    } else {
+      nav.style.background = 'rgba(3, 7, 18, 0.8)';
+      nav.style.boxShadow = 'none';
+    }
+  });
+
+  // Animate elements on scroll
+  const observeElements = document.querySelectorAll('.feature-card, .step-card, .hero-stat');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }, i * 100);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  observeElements.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>

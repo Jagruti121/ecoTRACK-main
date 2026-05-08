@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EcoTrack | Features</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- GLOBAL CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dark">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+  <div class="nav-left">
+    <h3>🌿 EcoTrack</h3>
+  </div>
+
+  <div class="nav-right">
+    <a href="/">Home</a>
+    <a href="/features" class="active">Features</a>
+    <a href="/how-it-works">How It Works</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+    <span id="themeToggle" class="theme-toggle">🌙</span>
+
+    {% if session.user_id %}
+      <div class="profile">
+        <img src="https://i.pravatar.cc/40" onclick="toggleMenu()">
+        <div id="menu">
+          <a href="/dashboard">Dashboard</a>
+          <a href="/activity">Log Activity</a>
+          <a href="/leaderboard">Leaderboard</a>
+          <a href="/profile">Profile</a>
+          <a href="/logout" class="logout">Logout</a>
+        </div>
+      </div>
+    {% else %}
+      <a href="/login" class="btn-outline">Login</a>
+      <a href="/signup" class="btn-fill">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <h1>EcoTrack Features</h1>
+  <p>
+    Discover the powerful tools that help you track, reduce,
+    and improve your environmental impact.
+  </p>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="grid">
+
+  <div class="card">
+    <div class="icon">🍃</div>
+    <h4>Activity Tracking</h4>
+    <p>Log eco-friendly actions like travel, food, energy, and shopping.</p>
+    <a href="/activity-tracking" class="explore-link">
+  Explore Feature →
+</a>
+
+  </div>
+
+<!--  CARBON CALCULATOR -->
+<a href="/calculator" class="card">
+  <div class="icon">👣</div>
+  <h4>Carbon Footprint Calculator</h4>
+  <p>Calculate CO₂ emissions and understand your impact.</p>
+  <p style="margin-top:10px; font-weight:600; color:#22c55e">
+    Explore Feature →
+  </p>
+</a>
+
+  <div class="card">
+    <div class="icon">🏆</div>
+    <h4>Gamified Challenges</h4>
+    <p>Earn points, badges, and climb the leaderboard.</p>
+    <a href="/gamified-challenges" class="explore-link">
+    Explore Feature
+</a>
+  </div>
+
+ <div class="card">
+  <div class="icon">👥</div>
+  <h4>Community Engagement</h4>
+  <p>Compete and collaborate with eco-conscious users.</p>
+  <a href="/community" class="explore-link">
+    Explore Feature →
+  </a>
+</div>
+
+  <div class="card">
+    <div class="icon">🌍</div>
+    <h4>Global Impact</h4>
+    <p>See how your actions contribute to a greener planet.</p>
+    <a href="/earth-view" class="explore-link">Explore Feature →</a>
+  </div>
+
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta">
+  <h2>Start Your Eco Journey Today</h2>
+  <p>Join EcoTrack and turn daily actions into real impact.</p>
+  <button onclick="location.href='/signup'">Get Started</button>
+</section>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+function toggleMenu(){
+  document.getElementById("menu").classList.toggle("show");
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EcoTrack | Earth View — Climate Command Center</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive 3D Earth with real-time AQI, pollution breakdown, and AI climate predictions.">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Globe -->
+    <script src="https://unpkg.com/globe.gl"></script>
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body.dark {
+            font-family: 'Inter', sans-serif;
+            background: #030712;
+            color: #e5e7eb;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== HERO BANNER ===== */
+        .ev-hero {
+            text-align: center;
+            padding: 32px 20px 18px;
+            background: linear-gradient(135deg, rgba(34,197,94,0.12), rgba(59,130,246,0.08));
+        }
+        .ev-hero h1 {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #22c55e, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+        .ev-hero p { color: #64748b; font-size: 14px; margin-top: 6px; }
+
+        /* ===== MAIN LAYOUT ===== */
+        .ev-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr 340px;
+            gap: 20px;
+            max-width: 1520px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: calc(100vh - 160px);
+        }
+
+        @media (max-width: 1200px) {
+            .ev-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ===== CARDS ===== */
+        .ev-card {
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 18px;
+            padding: 22px;
+            transition: all 0.35s ease;
+        }
+        .ev-card:hover {
+            border-color: rgba(34,197,94,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .ev-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ev-card h3 i { font-size: 16px; }
+        .ev-card h3.green  { color: #22c55e; }
+        .ev-card h3.blue   { color: #3b82f6; }
+        .ev-card h3.yellow { color: #f59e0b; }
+        .ev-card h3.purple { color: #a855f7; }
+        .ev-card h3.red    { color: #ef4444; }
+        .ev-card h3.cyan   { color: #06b6d4; }
+
+        /* ===== REGIONAL ANALYSIS ===== */
+        .region-highlight {
+            background: linear-gradient(135deg, rgba(34,197,94,0.08), rgba(59,130,246,0.06));
+            border: 1px solid rgba(34,197,94,0.15);
+        }
+        #region-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #22c55e;
+            margin-bottom: 4px;
+        }
+        #coord-display {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+        .env-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 13px;
+        }
+        .env-row:last-child { border-bottom: none; }
+        .env-label { color: #94a3b8; }
+        .env-val { font-weight: 600; }
+        .env-val.good { color: #22c55e; }
+        .env-val.moderate { color: #f59e0b; }
+        .env-val.bad { color: #ef4444; }
+
+        /* ===== AQI BADGE ===== */
+        .aqi-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        .aqi-badge.level-1 { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .aqi-badge.level-2 { background: rgba(250,204,21,0.15); color: #facc15; }
+        .aqi-badge.level-3 { background: rgba(251,146,60,0.15); color: #fb923c; }
+        .aqi-badge.level-4 { background: rgba(239,68,68,0.15); color: #ef4444; }
+        .aqi-badge.level-5 { background: rgba(168,85,247,0.15); color: #a855f7; }
+
+        /* ===== GLOBE ===== */
+        .globe-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .globe-card {
+            width: 100%;
+            aspect-ratio: 1/1;
+            max-height: 560px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #0a1628, #030712);
+            border: 1px solid rgba(255,255,255,0.06);
+            position: relative;
+        }
+        #globeViz { width: 100%; height: 100%; }
+        #loading {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            color: #64748b;
+            z-index: 10;
+            animation: pulse 1.5s ease infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 12px;
+            padding: 10px 18px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .legend h4 { color: #f59e0b; font-size: 12px; margin-right: 4px; }
+        .legend span {
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        .legend .critical { background: rgba(239,68,68,0.15); color: #ef4444; }
+        .legend .high     { background: rgba(251,146,60,0.15); color: #fb923c; }
+        .legend .low      { background: rgba(34,197,94,0.15);  color: #22c55e; }
+
+        /* ===== LEADERBOARD ===== */
+        .leaderboard { list-style: none; padding: 0; }
+        .leaderboard li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            background: rgba(255,255,255,0.02);
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+        .leaderboard li:hover { background: rgba(255,255,255,0.05); }
+        .lb-badge {
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .lb-badge.good { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .lb-badge.mid  { background: rgba(250,204,21,0.15); color: #facc15; }
+        .lb-badge.bad  { background: rgba(239,68,68,0.15);  color: #ef4444; }
+
+        /* ===== AI PANEL ===== */
+        .ai-panel { position: relative; overflow: hidden; }
+        .ai-panel::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(168,85,247,0.12), transparent);
+            pointer-events: none;
+        }
+        .ai-big-number {
+            font-size: 52px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            margin: 8px 0;
+        }
+        .ai-text {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.7;
+            min-height: 50px;
+        }
+        .ai-tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .ai-tag {
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 500;
+            background: rgba(168,85,247,0.1);
+            color: #c084fc;
+            border: 1px solid rgba(168,85,247,0.15);
+        }
+
+        /* ===== 24H FORECAST TIMELINE ===== */
+        .forecast-timeline {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 6px;
+            margin-top: 14px;
+        }
+        .forecast-slot {
+            text-align: center;
+            padding: 8px 4px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            font-size: 11px;
+        }
+        .forecast-slot .fc-time { color: #64748b; font-weight: 500; }
+        .forecast-slot .fc-val {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 4px 0;
+        }
+        .forecast-slot .fc-label { color: #94a3b8; font-size: 10px; }
+
+        /* ===== NEWS ===== */
+        .news-list { list-style: none; padding: 0; }
+        .news-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 13px;
+            color: #94a3b8;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .news-list li:last-child { border-bottom: none; }
+        .news-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+        .news-dot.green  { background: #22c55e; }
+        .news-dot.yellow { background: #f59e0b; }
+        .news-dot.blue   { background: #3b82f6; }
+
+        /* ===== CONTRIBUTION ===== */
+        .ev-progress {
+            background: rgba(255,255,255,0.06);
+            border-radius: 10px;
+            height: 8px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .ev-progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #22c55e, #3b82f6);
+            width: 62%;
+            transition: width 0.5s ease;
+        }
+        .btn-sync {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #fff;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-sync:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(34,197,94,0.3);
+        }
+
+        /* ===== CLICK PROMPT PULSE ===== */
+        .click-prompt {
+            text-align: center;
+            padding: 20px;
+            color: #475569;
+            font-size: 13px;
+            animation: subtlePulse 2s ease infinite;
+        }
+        @keyframes subtlePulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+        /* ===== COLUMN LAYOUTS ===== */
+        .ev-col { display: flex; flex-direction: column; gap: 18px; }
+    </style>
+</head>
+
+<body class="dark">
+
+{% include '_navbar.html' %}
+
+<!-- HERO -->
+<div class="ev-hero">
+    <h1><i class="fas fa-earth-americas"></i> Climate Command Center</h1>
+    <p>Click anywhere on the globe to analyze regional air quality, pollution data, and AI predictions.</p>
+</div>
+
+<!-- MAIN GRID -->
+<div class="ev-grid">
+
+    <!-- ===== LEFT COLUMN ===== -->
+    <div class="ev-col">
+
+        <!-- Regional Analysis -->
+        <div class="ev-card region-highlight" id="regional-card">
+            <h3 class="green"><i class="fas fa-satellite"></i> Regional Analysis</h3>
+            <h2 id="region-name">🌍 Global Overview</h2>
+            <p id="coord-display">Click the globe to inspect any area</p>
+            <div id="aqi-badge-wrap"></div>
+
+            <div id="env-data" style="margin-top:14px;">
+                <div class="env-row">
+                    <span class="env-label">🌫 AQI Level</span>
+                    <span class="env-val" id="aqi">--</span>
+                </div>
+                <div class="env-row">
+                    <span class="env-label">🧪 CO</span>
+                    <span class="env-val" id="co">-- μg/m³</span>
+                </div>
+                <div class="env-row">
+                    <span class="env-label">🌱 PM2.5</span>
+                    <span class="env-val" id="pm25">-- μg/m³</span>
+                </div>
+                <div class="env-row">
+                    <span class="env-label">💨 PM10</span>
+                    <span class="env-val" id="pm10">-- μg/m³</span>
+                </div>
+                <div class="env-row">
+                    <span class="env-label">🔬 NO₂</span>
+                    <span class="env-val" id="no2">-- μg/m³</span>
+                </div>
+                <div class="env-row">
+                    <span class="env-label">⚗️ SO₂</span>
+                    <span class="env-val" id="so2">-- μg/m³</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- AQI Trend Chart -->
+        <div class="ev-card">
+            <h3 class="blue"><i class="fas fa-chart-line"></i> AQI Trend</h3>
+            <canvas id="aqiChart" height="160"></canvas>
+        </div>
+
+        <!-- Pollution Breakdown Chart -->
+        <div class="ev-card">
+            <h3 class="yellow"><i class="fas fa-chart-bar"></i> Pollution Breakdown</h3>
+            <canvas id="pollutionChart" height="160"></canvas>
+        </div>
+
+    </div>
+
+    <!-- ===== CENTER — GLOBE ===== -->
+    <div class="ev-col globe-container">
+
+        <div class="globe-card">
+            <div id="loading">🌍 Initializing 3D Earth...</div>
+            <div id="globeViz"></div>
+        </div>
+
+        <div class="legend">
+            <h4><i class="fas fa-fire"></i> Impact</h4>
+            <span class="critical">Critical</span>
+            <span class="high">High</span>
+            <span class="low">Low</span>
+        </div>
+
+        <!-- AI Climate Prediction -->
+        <div class="ev-card ai-panel">
+            <h3 class="purple"><i class="fas fa-brain"></i> AI Climate Prediction — Next 24 Hours</h3>
+
+            <p style="color:#64748b;font-size:12px;">Predicted AQI</p>
+            <div class="ai-big-number" id="predicted-aqi">--</div>
+
+            <p id="ai-insight" class="ai-text">
+                Click a region on the globe to generate an AI-driven climate forecast.
+            </p>
+
+            <div id="forecast-timeline" class="forecast-timeline">
+                <div class="click-prompt">Select a location to see 24-hour forecast</div>
+            </div>
+
+            <div class="ai-tags">
+                <span class="ai-tag">Machine Learning</span>
+                <span class="ai-tag">Trend Analysis</span>
+                <span class="ai-tag">24h Forecast</span>
+                <span class="ai-tag">Regional Data</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== RIGHT COLUMN ===== -->
+    <div class="ev-col">
+
+        <!-- Eco Leaderboard -->
+        <div class="ev-card">
+            <h3 class="green"><i class="fas fa-trophy"></i> Eco Leaderboard</h3>
+            <ul id="leaderboard" class="leaderboard">
+                <li style="color:#475569;justify-content:center;">Click regions to start ranking</li>
+            </ul>
+        </div>
+
+        <!-- Eco News Feed -->
+        <div class="ev-card">
+            <h3 class="cyan"><i class="fas fa-rss"></i> Eco News Feed</h3>
+            <ul class="news-list">
+                <li><span class="news-dot green"></span> Renewable energy hits 30% of global power share in 2026.</li>
+                <li><span class="news-dot yellow"></span> Amazon rainforest sees 10% reforestation growth this quarter.</li>
+                <li><span class="news-dot blue"></span> AI model predicts carbon emission shifts with 99.2% accuracy.</li>
+                <li><span class="news-dot green"></span> Electric vehicle adoption surpasses 40% in Europe.</li>
+            </ul>
+        </div>
+
+        <!-- Personal Contribution -->
+        <div class="ev-card">
+            <h3 class="green"><i class="fas fa-leaf"></i> Personal Contribution</h3>
+            <p style="font-size:13px;color:#94a3b8;margin-bottom:6px;">Carbon Offset Goal</p>
+            <div class="ev-progress"><div class="ev-progress-bar"></div></div>
+            <p style="font-size:12px;color:#64748b;">62% complete — keep going! 🌱</p>
+            <button class="btn-sync" style="margin-top:14px;" onclick="safeSyncEmissions()">
+                <i class="fas fa-sync-alt"></i> Update Global Sync
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+/* =============================================
+   GLOBE INITIALIZATION
+   ============================================= */
+const globeEl = document.getElementById("globeViz");
+const loading = document.getElementById("loading");
+
+const world = Globe()(globeEl)
+    .globeImageUrl("//unpkg.com/three-globe/example/img/earth-night.jpg")
+    .bumpImageUrl("//unpkg.com/three-globe/example/img/earth-topology.png")
+    .backgroundImageUrl("//unpkg.com/three-globe/example/img/night-sky.png")
+    .showAtmosphere(true)
+    .atmosphereColor("#1e3a8a")
+    .atmosphereAltitude(0.15);
+
+world.pointOfView({ lat: 20, lng: 77, altitude: 2.2 });
+world.controls().autoRotate = true;
+world.controls().autoRotateSpeed = 0.35;
+world.renderer().setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+setTimeout(() => loading.style.display = "none", 1800);
+
+/* =============================================
+   CHART INITIALIZATION
+   ============================================= */
+const aqiChart = new Chart(document.getElementById("aqiChart"), {
+    type: "line",
+    data: {
+        labels: [],
+        datasets: [{
+            data: [],
+            borderWidth: 2,
+            borderColor: "#3b82f6",
+            backgroundColor: "rgba(59,130,246,0.1)",
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: "#3b82f6"
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 5,
+                ticks: { color: "#64748b", stepSize: 1 },
+                grid: { color: "rgba(255,255,255,0.04)" }
+            },
+            x: {
+                ticks: { color: "#64748b", maxTicksLimit: 6 },
+                grid: { display: false }
+            }
+        }
+    }
+});
+
+const pollutionChart = new Chart(document.getElementById("pollutionChart"), {
+    type: "bar",
+    data: {
+        labels: ["CO", "PM2.5", "PM10", "NO₂", "SO₂"],
+        datasets: [{
+            data: [0, 0, 0, 0, 0],
+            backgroundColor: [
+                "rgba(239,68,68,0.6)",
+                "rgba(251,146,60,0.6)",
+                "rgba(250,204,21,0.6)",
+                "rgba(59,130,246,0.6)",
+                "rgba(168,85,247,0.6)"
+            ],
+            borderRadius: 6,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { color: "#64748b" },
+                grid: { color: "rgba(255,255,255,0.04)" }
+            },
+            x: {
+                ticks: { color: "#64748b" },
+                grid: { display: false }
+            }
+        }
+    }
+});
+
+/* =============================================
+   ECO SCORE SYSTEM
+   ============================================= */
+const ecoScores = {};
+
+function calculateEcoScore(aqi, pm25, co) {
+    let score = 100;
+    score -= aqi * 15;
+    score -= pm25 * 0.5;
+    score -= co * 0.01;
+    return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+function getBadge(score) {
+    if (score >= 70) return ["🟢 Good", "good"];
+    if (score >= 40) return ["🟡 Moderate", "mid"];
+    return ["🔴 Critical", "bad"];
+}
+
+function updateLeaderboard() {
+    const list = document.getElementById("leaderboard");
+    list.innerHTML = "";
+
+    const entries = Object.entries(ecoScores)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8);
+
+    if (entries.length === 0) {
+        list.innerHTML = '<li style="color:#475569;justify-content:center;">Click regions to start ranking</li>';
+        return;
+    }
+
+    entries.forEach(([region, score], idx) => {
+        const [label, cls] = getBadge(score);
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx+1}`;
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <span>${medal} ${region}</span>
+            <span>${score} <span class="lb-badge ${cls}">${label}</span></span>
+        `;
+        list.appendChild(li);
+    });
+}
+
+/* =============================================
+   AQI LEVEL HELPERS
+   ============================================= */
+const AQI_LABELS = {
+    1: "Good",
+    2: "Fair",
+    3: "Moderate",
+    4: "Poor",
+    5: "Very Poor"
+};
+
+function getAqiColorClass(aqi) {
+    if (aqi <= 1) return "good";
+    if (aqi <= 2) return "good";
+    if (aqi <= 3) return "moderate";
+    return "bad";
+}
+
+function renderAqiBadge(aqi) {
+    const wrap = document.getElementById("aqi-badge-wrap");
+    const label = AQI_LABELS[aqi] || "Unknown";
+    wrap.innerHTML = `<span class="aqi-badge level-${aqi}">${label} (AQI ${aqi})</span>`;
+}
+
+/* =============================================
+   AI PREDICTION ENGINE
+   ============================================= */
+function predictAQI(currentAQI) {
+    // Simulated ML prediction with trend + noise
+    const trend = (Math.random() - 0.5) * 1.5;
+    return Math.max(1, Math.min(5, Math.round(currentAQI + trend)));
+}
+
+function generateInsight(aqi, regionName) {
+    const timeStr = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    if (aqi <= 1) return `✅ Air quality in ${regionName} is expected to remain excellent over the next 24 hours. Low pollution levels detected. Outdoor activities are safe. (Updated ${timeStr})`;
+    if (aqi <= 2) return `🟡 Fair air quality predicted for ${regionName}. Minor pollutant fluctuations expected. Sensitive groups should monitor conditions. (Updated ${timeStr})`;
+    if (aqi <= 3) return `⚠️ Moderate pollution forecast for ${regionName}. AQI may rise due to industrial or traffic emissions. Consider reducing outdoor exposure. (Updated ${timeStr})`;
+    if (aqi <= 4) return `🔴 Poor air quality alert for ${regionName}. Elevated PM2.5 and NO₂ levels predicted. Masks recommended for outdoor activities. (Updated ${timeStr})`;
+    return `🟣 Very poor air quality predicted for ${regionName}. Critical pollution levels expected within 24h. Stay indoors and use air purification. (Updated ${timeStr})`;
+}
+
+function render24hForecast(currentAQI) {
+    const container = document.getElementById("forecast-timeline");
+    container.innerHTML = "";
+
+    const now = new Date();
+    for (let i = 0; i < 8; i++) {
+        const hour = new Date(now.getTime() + i * 3 * 3600000);
+        const timeLabel = hour.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        const variation = Math.random() * 1.2 - 0.6;
+        const predicted = Math.max(1, Math.min(5, Math.round(currentAQI + variation)));
+        const color = predicted <= 2 ? "#22c55e" : predicted <= 3 ? "#f59e0b" : "#ef4444";
+
+        const slot = document.createElement("div");
+        slot.className = "forecast-slot";
+        slot.innerHTML = `
+            <div class="fc-time">${timeLabel}</div>
+            <div class="fc-val" style="color:${color}">${predicted}</div>
+            <div class="fc-label">${AQI_LABELS[predicted]}</div>
+        `;
+        container.appendChild(slot);
+    }
+}
+
+/* =============================================
+   REVERSE GEOCODING — Get Region Name
+   ============================================= */
+async function getRegionName(lat, lng) {
+    try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&zoom=6&addressdetails=1`, {
+            headers: { 'Accept-Language': 'en' }
+        });
+        const data = await res.json();
+        if (data && data.address) {
+            const addr = data.address;
+            // Build a friendly region name
+            const city = addr.city || addr.town || addr.village || addr.hamlet || '';
+            const state = addr.state || addr.region || '';
+            const country = addr.country || '';
+
+            if (city && country) return `${city}, ${country}`;
+            if (state && country) return `${state}, ${country}`;
+            if (country) return country;
+        }
+        return "Ocean / Uncharted";
+    } catch(e) {
+        console.warn("Geocoding error:", e);
+        return "Region Unknown";
+    }
+}
+
+/* =============================================
+   GLOBE CLICK HANDLER
+   ============================================= */
+world.onGlobeClick(async ({ lat, lng }) => {
+
+    // 1. Show loading state
+    document.getElementById("region-name").innerText = "🔍 Identifying region...";
+    document.getElementById("coord-display").innerText =
+        `📍 ${lat.toFixed(4)}°, ${lng.toFixed(4)}°`;
+
+    // Show loading on all data fields
+    document.getElementById("aqi").innerText = "⏳ Loading...";
+    document.getElementById("co").innerText = "⏳";
+    document.getElementById("pm25").innerText = "⏳";
+    document.getElementById("pm10").innerText = "⏳";
+    document.getElementById("no2").innerText = "⏳";
+    document.getElementById("so2").innerText = "⏳";
+    document.getElementById("predicted-aqi").innerText = "...";
+    document.getElementById("ai-insight").innerText = "🤖 Gemini AI is analyzing this region's environmental data...";
+    document.getElementById("forecast-timeline").innerHTML = '<div class="click-prompt">⏳ Generating 24h forecast with AI...</div>';
+
+    // 2. Zoom into clicked area
+    world.pointOfView({ lat, lng, altitude: 1.6 }, 800);
+    world.controls().autoRotate = false;
+
+    // 3. Ring effect
+    world.ringsData([{ lat, lng, size: 10, color: "#ef4444" }])
+        .ringColor(d => d.color)
+        .ringMaxRadius(d => d.size)
+        .ringPropagationSpeed(3);
+
+    // 4. Get region name via reverse geocoding
+    const regionName = await getRegionName(lat, lng);
+    document.getElementById("region-name").innerText = regionName;
+    document.getElementById("coord-display").innerText =
+        `📍 ${lat.toFixed(4)}°N, ${lng.toFixed(4)}°E`;
+
+    // 5. Fetch environmental data from Gemini AI via backend
+    try {
+        const res = await fetch(`/api/air-quality?lat=${lat}&lon=${lng}&region=${encodeURIComponent(regionName)}`);
+        const response = await res.json();
+
+        if (response.success && response.data) {
+            const d = response.data;
+            const aqiVal = d.aqi;
+
+            // Update environment data
+            document.getElementById("aqi").innerText = aqiVal + " — " + (d.aqi_label || AQI_LABELS[aqiVal] || "");
+            document.getElementById("aqi").className = "env-val " + getAqiColorClass(aqiVal);
+
+            document.getElementById("co").innerText = parseFloat(d.co).toFixed(1) + " μg/m³";
+            document.getElementById("pm25").innerText = parseFloat(d.pm2_5).toFixed(1) + " μg/m³";
+            document.getElementById("pm10").innerText = parseFloat(d.pm10).toFixed(1) + " μg/m³";
+            document.getElementById("no2").innerText = parseFloat(d.no2).toFixed(1) + " μg/m³";
+            document.getElementById("so2").innerText = parseFloat(d.so2).toFixed(1) + " μg/m³";
+
+            // Render AQI badge
+            renderAqiBadge(aqiVal);
+
+            // Update AQI trend chart
+            const timeStr = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            aqiChart.data.labels.push(regionName.split(",")[0]);
+            aqiChart.data.datasets[0].data.push(aqiVal);
+            if (aqiChart.data.labels.length > 8) {
+                aqiChart.data.labels.shift();
+                aqiChart.data.datasets[0].data.shift();
+            }
+            aqiChart.update();
+
+            // Update pollution breakdown chart
+            pollutionChart.data.datasets[0].data = [
+                parseFloat(d.co), parseFloat(d.pm2_5), parseFloat(d.pm10), parseFloat(d.no2), parseFloat(d.so2)
+            ];
+            pollutionChart.update();
+
+            // Update eco leaderboard
+            const shortName = regionName.length > 20 ? regionName.split(",")[0] : regionName;
+            ecoScores[shortName] = calculateEcoScore(aqiVal, d.pm2_5, d.co);
+            updateLeaderboard();
+
+            // AI Predictions from Gemini
+            document.getElementById("predicted-aqi").innerText = d.predicted_aqi || aqiVal;
+            document.getElementById("ai-insight").innerText = d.ai_insight || generateInsight(aqiVal, regionName);
+
+            // Render 24h forecast from Gemini
+            if (d.forecast && d.forecast.length > 0) {
+                renderGeminiForecast(d.forecast);
+            } else {
+                render24hForecast(aqiVal);
+            }
+        } else {
+            const errMsg = response.error || "Unknown error";
+            document.getElementById("aqi").innerText = "N/A";
+            document.getElementById("ai-insight").innerText = "⚠️ " + errMsg;
+        }
+    } catch (err) {
+        console.error("API Error:", err);
+        document.getElementById("aqi").innerText = "Error";
+        document.getElementById("ai-insight").innerText = "Failed to fetch data. Please try clicking again.";
+    }
+});
+
+/* =============================================
+   RENDER GEMINI FORECAST TIMELINE
+   ============================================= */
+function renderGeminiForecast(forecast) {
+    const container = document.getElementById("forecast-timeline");
+    container.innerHTML = "";
+
+    const now = new Date();
+    forecast.forEach((slot, i) => {
+        const hour = new Date(now.getTime() + i * 3 * 3600000);
+        const timeLabel = hour.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        const aqi = slot.aqi;
+        const color = aqi <= 2 ? "#22c55e" : aqi <= 3 ? "#f59e0b" : "#ef4444";
+
+        const el = document.createElement("div");
+        el.className = "forecast-slot";
+        el.innerHTML = `
+            <div class="fc-time">${timeLabel}</div>
+            <div class="fc-val" style="color:${color}">${aqi}</div>
+            <div class="fc-label">${slot.label || AQI_LABELS[aqi] || ''}</div>
+        `;
+        container.appendChild(el);
+    });
+}
+
+/* =============================================
+   UTILITY FUNCTIONS
+   ============================================= */
+function safeSyncEmissions() {
+    const btn = document.querySelector(".btn-sync");
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+    setTimeout(() => {
+        btn.innerHTML = '<i class="fas fa-check"></i> Dashboard Updated ✔';
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-sync-alt"></i> Update Global Sync';
+        }, 2000);
+    }, 1500);
+}
+
+function resizeGlobe() {
+    world.width(globeEl.offsetWidth);
+    world.height(globeEl.offsetHeight);
+}
+window.addEventListener("resize", resizeGlobe);
+setTimeout(resizeGlobe, 400);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EcoTrack | How It Works</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dark">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+  <div class="nav-left">
+    <h3>🌿 EcoTrack</h3>
+  </div>
+
+  <div class="nav-right">
+    <a href="/">Home</a>
+    <a href="/features">Features</a>
+    <a href="/how-it-works" class="active">How It Works</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+
+    {% if session.user_id %}
+      <div class="profile">
+        <img src="https://i.pravatar.cc/40" onclick="toggleMenu()">
+        <div id="menu">
+          <a href="/dashboard">Dashboard</a>
+          <a href="/activity">Log Activity</a>
+          <a href="/leaderboard">Leaderboard</a>
+          <a href="/profile">Profile</a>
+          <a href="/logout" class="logout">Logout</a>
+        </div>
+      </div>
+    {% else %}
+      <a href="/login" class="btn-outline">Login</a>
+      <a href="/signup" class="btn-fill">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ================= HERO STRIP ================= -->
+<section class="how-hero">
+  <div class="how-hero-content">
+    <h1>How EcoTrack Works</h1>
+    <p>
+      A simple, rewarding journey to sustainability—track your impact,
+      take action, and make a difference for the planet.
+    </p>
+  </div>
+</section>
+
+<!-- ================= JOURNEY ================= -->
+<section class="how-journey wrapper">
+  <h2>Your EcoTrack Journey</h2>
+  <p class="sub">
+    Follow these steps to reduce your environmental footprint.
+  </p>
+
+  <div class="journey-list">
+    <div class="journey-card">
+      <div class="jc-left">
+        <div class="jc-icon">👤</div>
+        <div>
+          <h4>1. Sign Up & Get Started</h4>
+          <p>Create your EcoTrack account and begin your journey.</p>
+        </div>
+      </div>
+      <span class="jc-arrow">➜</span>
+    </div>
+
+    <div class="journey-card">
+      <div class="jc-left">
+        <div class="jc-icon">📝</div>
+        <div>
+          <h4>2. Log Your Daily Activities</h4>
+          <p>Track transport, energy use, food, and waste.</p>
+        </div>
+      </div>
+      <span class="jc-arrow">➜</span>
+    </div>
+
+    <div class="journey-card">
+      <div class="jc-left">
+        <div class="jc-icon">📊</div>
+        <div>
+          <h4>3. AI Analyzes Your Footprint</h4>
+          <p>Automatic CO₂ calculation and insights.</p>
+        </div>
+      </div>
+      <span class="jc-arrow">➜</span>
+    </div>
+
+    <div class="journey-card">
+      <div class="jc-left">
+        <div class="jc-icon">🌱</div>
+        <div>
+          <h4>4. Get Personalized Recommendations</h4>
+          <p>Smart eco-tips tailored to your habits.</p>
+        </div>
+      </div>
+      <span class="jc-arrow">➜</span>
+    </div>
+
+    <div class="journey-card">
+      <div class="jc-left">
+        <div class="jc-icon">🏆</div>
+        <div>
+          <h4>5. Earn Rewards & Badges</h4>
+          <p>Compete, earn points, and climb the leaderboard.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BENEFITS ================= -->
+<section class="wrapper">
+  <h2 class="center-title">Why Use EcoTrack?</h2>
+
+  <div class="grid">
+    <div class="card">
+      <h4>💚 Meaningful Impact</h4>
+      <p>Every logged action helps the planet.</p>
+    </div>
+
+    <div class="card">
+      <h4>📈 Measurable Progress</h4>
+      <p>Track carbon reduction and sustainability stats.</p>
+    </div>
+
+    <div class="card">
+      <h4>🤝 Community Driven</h4>
+      <p>Collaborate with eco-conscious users worldwide.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta">
+  <h2>Start Your EcoTrack Journey Today</h2>
+  <p>Small steps lead to a greener future.</p>
+  <button onclick="location.href='/signup'">Get Started</button>
+</section>
+
+<script>
+function toggleMenu(){
+  document.getElementById("menu").classList.toggle("show");
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EcoTrack | Contact</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- GLOBAL CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dark contact-page">
+
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+  <div class="nav-left">
+    <h3>🌿 EcoTrack</h3>
+  </div>
+
+  <div class="nav-right">
+    <a href="/">Home</a>
+    <a href="/features">Features</a>
+    <a href="/how-it-works">How It Works</a>
+    <a href="/about">About</a>
+    <a href="/contact" class="active">Contact</a>
+    <span id="themeToggle" class="theme-toggle">🌙</span>
+
+
+    {% if session.user_id %}
+      <div class="profile">
+        <img src="https://i.pravatar.cc/40" onclick="toggleMenu()">
+        <div id="menu">
+          <a href="/dashboard">Dashboard</a>
+          <a href="/activity">Log Activity</a>
+          <a href="/leaderboard">Leaderboard</a>
+          <a href="/profile">Profile</a>
+          <a href="/logout" class="logout">Logout</a>
+        </div>
+      </div>
+    {% else %}
+      <a href="/login" class="btn-outline">Login</a>
+      <a href="/signup" class="btn-fill">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <h1>Contact EcoTrack</h1>
+  <p>Have questions or feedback? We’d love to hear from you.</p>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="container">
+  <div class="card">
+    <h2>Send Us a Message</h2>
+
+    <form id="contactForm">
+      <label>Name</label>
+      <input type="text" id="name" placeholder="Your name">
+
+      <label>Email</label>
+      <input type="email" id="email" placeholder="Your email">
+
+      <label>Message</label>
+      <textarea id="message" placeholder="Your message"></textarea>
+
+      <button type="submit">Send Message</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Get in Touch</h2>
+    <p>📧 ecotrack.service@gmail.com</p>
+    <p>📞 +91 7976712864</p>
+    <p>📍 Mumbai, Maharashtra</p>
+  </div>
+</section>
+
+<!-- ================= SUCCESS POPUP ================= -->
+<div class="popup" id="popup">
+  <div class="popup-content">
+    <h3>Message Sent Successfully 🎉</h3>
+    <p>Thank you for contacting EcoTrack.</p>
+    <button onclick="closePopup()">OK</button>
+  </div>
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+function toggleMenu(){
+  document.getElementById("menu").classList.toggle("show");
+}
+
+document.getElementById("contactForm").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const message = document.getElementById("message").value.trim();
+
+  if(!name || !email || !message){
+    alert("All fields are required");
+    return;
+  }
+
+  document.getElementById("popup").style.display = "flex";
+  this.reset();
+});
+
+function closePopup(){
+  document.getElementById("popup").style.display = "none";
+}
+</script>
+
+</body>
+</html>

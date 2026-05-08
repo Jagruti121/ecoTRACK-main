@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>EcoTrack | Activity Tracking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body.dark {
+      font-family: 'Inter', sans-serif;
+      background: #030712;
+      color: #e5e7eb;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 5%;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card h3 {
+      color: #22c55e;
+      margin-bottom: 14px;
+      font-size: 16px;
+    }
+
+    .activity-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+    }
+
+    .activity-form select,
+    .activity-form input {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #0f172a;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-green {
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-green:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+    }
+
+    .eco-score {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .circle {
+      width: 90px;
+      height: 90px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .chart-wrapper {
+      height: 280px;
+      width: 100%;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .muted {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .activity-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .activity-row:last-child {
+      border-bottom: none;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .edit-btn,
+    .delete-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .edit-btn {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+    }
+
+    .delete-btn {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
+
+    .progress {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress span {
+      height: 100%;
+      display: block;
+      background: #22c55e;
+    }
+
+    @media (max-width: 900px) {
+      .activity-form {
+        grid-template-columns: 1fr;
+      }
+
+      .split {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body class="dark">
+
+  {% include '_navbar.html' %}
+
+  <div class="container">
+    <h1 class="page-title">📊 Activity Tracking</h1>
+
+    <!-- ADD ACTIVITY -->
+    <section class="card">
+      <h3>Add Daily Activity</h3>
+      <form method="POST" class="activity-form">
+        <select name="category" required>
+          <option value="">Select Category</option>
+          <option value="Commute">🚴 Commute</option>
+          <option value="Energy">⚡ Energy</option>
+          <option value="Water">💧 Water</option>
+          <option value="Recycling">♻️ Recycling</option>
+        </select>
+        <input type="number" name="value" placeholder="Carbon Units" required>
+        <button class="btn-green">Add Activity</button>
+      </form>
+    </section>
+
+    <!-- ECO SCORE & POINTS -->
+    <div class="split">
+      <section class="card">
+        <h3>Your EcoScore</h3>
+        <div class="eco-score">
+          <div class="circle">{{ eco_score }}%</div>
+          <p class="muted">Based on your last 7 days 🌱</p>
+        </div>
+      </section>
+      <section class="card">
+        <h3>🎁 Reward Points</h3>
+        <h2 style="font-size:32px;font-weight:800;margin-bottom:8px;">{{ points }}</h2>
+        <p class="muted">Earn points by reducing carbon 🌱</p>
+        <a href="/redeem-points" class="btn-green"
+          style="display:inline-block;margin-top:12px;text-decoration:none;">Redeem Rewards</a>
+      </section>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="split">
+      <section class="card">
+        <h3>Carbon Footprint Trend</h3>
+        <div class="chart-wrapper"><canvas id="carbonChart"></canvas></div>
+      </section>
+      <section class="card">
+        <h3>Category-wise Impact</h3>
+        <div class="chart-wrapper"><canvas id="categoryChart"></canvas></div>
+      </section>
+    </div>
+
+    <!-- ACTIVITY LIST -->
+    <section class="card">
+      <h3>Your Activities</h3>
+      {% for a in activities %}
+      <div class="activity-row">
+        <span>{{ a.category }}</span>
+        <span>{{ a.value }}</span>
+        <span class="muted">{{ a.created_at }}</span>
+        <div class="actions">
+          <a href="/activity/edit/{{ a.id }}" class="edit-btn">Edit</a>
+          <a href="/activity/delete/{{ a.id }}" class="delete-btn"
+            onclick="return confirm('Delete this activity?')">Delete</a>
+        </div>
+      </div>
+      {% else %}
+      <p class="muted">No activities added yet</p>
+      {% endfor %}
+    </section>
+
+    <!-- STREAK -->
+    <section class="card">
+      <h3>🔥 Streak: {{ streak }} Days</h3>
+      <p class="muted">Consistency is key to making a difference!</p>
+    </section>
+  </div>
+
+  <script>
+    const labels = {{ labels | safe }};
+    const values = {{ values | safe }};
+    new Chart(document.getElementById("carbonChart"), {
+      type: "line",
+      data: { labels: labels.length ? labels : ["No Data"], datasets: [{ data: values.length ? values : [0], borderColor: "#22c55e", backgroundColor: "rgba(34,197,94,0.2)", fill: true, tension: 0.4 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+    const catLabels = {{ cat_labels | safe }};
+    const catValues = {{ cat_values | safe }};
+    if (catLabels.length > 0) {
+      new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: { labels: catLabels, datasets: [{ data: catValues, backgroundColor: ["#22c55e", "#38bdf8", "#facc15", "#f87171"] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: "#e5e7eb" } } } }
+      });
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>EcoTrack | Eco-Tips from Gemini</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .tip-card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #059669;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+        .tip-card:hover {
+            transform: translateX(10px);
+        }
+        .tip-icon {
+            font-size: 2rem;
+            color: #10b981;
+            margin-bottom: 15px;
+        }
+        .tip-content {
+            color: #f8fafc;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body class="dark">
+
+    {% include '_navbar.html' %}
+
+    <div class="activity-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-title"><i class="fas fa-users"></i> Community Hub</div>
+            <a href="/community" class="side-link"><i class="fas fa-comments"></i> Discussions</a>
+            <a href="/community/events" class="side-link"><i class="fas fa-calendar-alt"></i> Events</a>
+            <a href="/eco-tips" class="side-link active"><i class="fas fa-leaf"></i> Eco-Tips</a>
+
+            <div class="card" style="margin-top: 40px; background: #064e3b; text-align: left;">
+                <p style="margin-bottom:5px;">Your Posts</p>
+                <h2 style="color: white; margin-bottom:15px;">{{ user_posts_count }}</h2>
+                <p style="margin-bottom:5px;">Events Joined</p>
+                <h2 style="color: white;">{{ user_events_joined }}</h2>
+            </div>
+        </aside>
+
+        <main class="activity-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+                <h2 class="page-title" style="margin:0;">
+                    <i class="fas fa-robot" style="color:#059669; margin-right:8px;"></i> AI-Generated Eco-Tips
+                </h2>
+            </div>
+            
+            <p style="color:#94a3b8; font-size:1.1rem; margin-bottom: 30px;">
+                Here are 5 unique, highly actionable eco-hacks generated specifically for you by Gemini AI.
+            </p>
+
+            <div class="tips-container">
+                {% for tip in tips %}
+                <div class="tip-card">
+                    <div class="tip-icon"><i class="fas fa-lightbulb"></i></div>
+                    <div class="tip-content">{{ tip }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

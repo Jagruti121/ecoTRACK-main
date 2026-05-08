@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>EcoTrack | Community Events & Calendar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- FullCalendar CSS and JS -->
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
+
+    <style>
+        .fc-theme-standard .fc-scrollgrid { border: 1px solid #334155; }
+        .fc-theme-standard td, .fc-theme-standard th { border: 1px solid #334155; }
+        .fc .fc-toolbar-title { color: #f8fafc; font-size: 1.25rem; font-weight: 600; }
+        .fc .fc-button-primary { background-color: #059669; border: none; }
+        .fc .fc-button-primary:hover { background-color: #047857; }
+        .fc .fc-button-primary:not(:disabled).fc-button-active, .fc .fc-button-primary:not(:disabled):active {
+            background-color: #065f46;
+        }
+        .fc-daygrid-day-number { color: #cbd5e1; }
+        .fc-col-header-cell-cushion { color: #94a3b8; }
+        .fc-event { cursor: pointer; border: none; padding: 2px 4px; border-radius: 4px; }
+        
+        .event-card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #334155;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+        .event-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+        .evt-date { color: #3b82f6; font-weight: 500; font-size: 0.9rem; margin-bottom: 8px; }
+        .evt-title { color: #f8fafc; font-size: 1.25rem; font-weight: 600; margin-bottom: 8px; }
+        .evt-desc { color: #cbd5e1; font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px; }
+        .evt-footer { display: flex; align-items: center; justify-content: space-between; }
+        .btn-join { width: 100%; border-radius: 8px; font-weight: 500; }
+        .btn-joined { background-color: #334155; border: 1px solid #475569; color: #94a3b8; cursor: not-allowed; }
+        .del-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .del-btn:hover { background: #ef4444; color: white; }
+    </style>
+</head>
+
+<body class="dark">
+
+    {% include '_navbar.html' %}
+
+    <div class="activity-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-title"><i class="fas fa-users"></i> Community Hub</div>
+            <a href="/community" class="side-link"><i class="fas fa-comments"></i> Discussions</a>
+            <a href="/community/events" class="side-link active"><i class="fas fa-calendar-alt"></i> Events</a>
+            <a href="/eco-tips" class="side-link"><i class="fas fa-leaf"></i> Eco-Tips</a>
+
+            <div class="card" style="margin-top: 40px; background: #064e3b; text-align: left;">
+                <p style="margin-bottom:5px;">Your Posts</p>
+                <h2 style="color: white; margin-bottom:15px;">{{ user_posts_count }}</h2>
+                <p style="margin-bottom:5px;">Events Joined</p>
+                <h2 style="color: white;">{{ user_events_joined }}</h2>
+            </div>
+        </aside>
+
+        <main class="activity-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+                <h2 class="page-title" style="margin:0;"><i class="fas fa-calendar-check" style="color:#059669; margin-right:8px;"></i> Events Calendar</h2>
+                <button class="btn-green" onclick="document.getElementById('eventModal').style.display='flex'">
+                    <i class="fas fa-plus"></i> Add Event
+                </button>
+            </div>
+
+            <!-- Calendar Section -->
+            <div class="card" style="background: #0f172a; border: 1px solid #1e293b; margin-bottom: 30px; border-radius: 12px; padding: 20px;">
+                <div id='calendar'></div>
+            </div>
+
+            <!-- Event Cards Section -->
+            <h3 style="margin-bottom: 20px; color: #f8fafc;">Upcoming Community Events</h3>
+            <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+                {% for event in events %}
+                <div class="event-card">
+                    {% if event.is_creator %}
+                    <form action="/delete_event/{{ event.id }}" method="POST" onsubmit="return confirm('Delete this event?');">
+                        <button type="submit" class="del-btn" title="Delete your event"><i class="fas fa-trash-alt"></i></button>
+                    </form>
+                    {% endif %}
+                    
+                    <div class="evt-date"><i class="far fa-calendar-alt"></i> {{ event.event_date }} at {{ event.event_time }}</div>
+                    <div class="evt-title">{{ event.title }}</div>
+                    <div class="evt-desc">{{ event.description }}</div>
+                    
+                    <div class="evt-footer">
+                        {% if event.has_joined %}
+                            <button class="btn-green btn-join btn-joined" disabled><i class="fas fa-check-circle"></i> Joined ({{ event.joined_count }})</button>
+                        {% else %}
+                            <form action="/join_event/{{ event.id }}" method="POST" style="width: 100%;">
+                                <button type="submit" class="btn-green btn-join">Join Event ({{ event.joined_count }})</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div style="color: #94a3b8; padding: 20px; background: #1e293b; border-radius: 10px; border: 1px dashed #334155; text-align: center; grid-column: 1 / -1;">
+                    No events currently scheduled. Be the first to create one!
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Event Modal -->
+    <div id="eventModal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.85); z-index:2000; align-items:center; justify-content:center; backdrop-filter: blur(4px);">
+        <div class="auth-box" style="margin:0; width:450px; background: #1e293b; border: 1px solid #334155;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2 style="margin:0; font-size: 1.5rem;">Create Event</h2>
+                <button type="button" onclick="document.getElementById('eventModal').style.display='none'" style="background:none; border:none; color:#cbd5e1; font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <form action="/create_event" method="POST">
+                <label style="color:#94a3b8; font-size:0.85rem; margin-bottom:5px; display:block;">Event Title</label>
+                <input type="text" name="title" placeholder="e.g. Beach Cleanup Drive" required style="width:100%; box-sizing:border-box; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px; color:white; margin-bottom:15px;">
+                
+                <label style="color:#94a3b8; font-size:0.85rem; margin-bottom:5px; display:block;">Description</label>
+                <textarea name="description" placeholder="What is this event about?" required
+                    style="width:100%; box-sizing:border-box; background:#0f172a; border:1px solid #334155; color:white; padding:12px; border-radius:8px; margin-bottom:15px; resize:vertical; min-height:80px;"></textarea>
+                
+                <div style="display:flex; gap:15px; margin-bottom:25px;">
+                    <div style="flex:1;">
+                        <label style="color:#94a3b8; font-size:0.85rem; margin-bottom:5px; display:block;">Date</label>
+                        <input type="date" name="date" required style="width:100%; box-sizing:border-box; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px; color:white;">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="color:#94a3b8; font-size:0.85rem; margin-bottom:5px; display:block;">Time</label>
+                        <input type="time" name="time" required style="width:100%; box-sizing:border-box; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px; color:white;">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-green" style="width:100%; padding:14px; font-size:1rem; border-radius:8px;">Publish Event</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Initialize FullCalendar -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            
+            // Build events array for calendar
+            var calendarEvents = [
+                {% for event in events %}
+                {
+                    id: '{{ event.id }}',
+                    title: '{{ event.title | replace("'", "\\'") }} ({{ event.joined_count }} joined)',
+                    start: '{{ event.event_date }}T{{ event.event_time }}',
+                    backgroundColor: '{{ "#059669" if event.has_joined else "#3b82f6" }}',
+                    borderColor: '{{ "#047857" if event.has_joined else "#2563eb" }}',
+                    allDay: false
+                }{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ];
+
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek'
+                },
+                events: calendarEvents,
+                eventClick: function(info) {
+                    alert('Event: ' + info.event.title + '\nStart: ' + info.event.start.toLocaleString());
+                },
+                height: 500
+            });
+            calendar.render();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EcoTrack | About</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- GLOBAL CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dark">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+  <div class="nav-left">
+    <h3>🌿 EcoTrack</h3>
+  </div>
+
+  <div class="nav-right">
+    <a href="/">Home</a>
+    <a href="/features">Features</a>
+    <a href="/how-it-works">How It Works</a>
+    <a href="/about" class="active">About</a>
+    <a href="/contact">Contact</a>
+    <span id="themeToggle" class="theme-toggle">🌙</span>
+
+    {% if session.user_id %}
+      <div class="profile">
+        <img src="https://i.pravatar.cc/40" onclick="toggleMenu()">
+        <div id="menu">
+          <a href="/dashboard">Dashboard</a>
+          <a href="/activity">Log Activity</a>
+          <a href="/leaderboard">Leaderboard</a>
+          <a href="/profile">Profile</a>
+          <a href="/logout" class="logout">Logout</a>
+        </div>
+      </div>
+    {% else %}
+      <a href="/login" class="btn-outline">Login</a>
+      <a href="/signup" class="btn-fill">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ================= ABOUT HERO ================= -->
+<section class="wrapper">
+  <div class="card" style="
+    padding:60px;
+    background:linear-gradient(135deg,#0f2c2a,#0b1f3a);
+    border-radius:28px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+    align-items:center;
+  ">
+    <h1 style="font-size:46px;">
+      <span style="color:#22c55e">About</span>
+      <span style="color:#3b82f6"> EcoTrack</span>
+    </h1>
+
+    <p style="color:#94a3b8;font-size:17px;">
+      A passion project by four friends dedicated to making sustainability
+      accessible, actionable, and rewarding for everyone.
+    </p>
+  </div>
+</section>
+
+<!-- ================= DISCOVER ================= -->
+<section class="wrapper">
+  <h2 style="margin-bottom:10px;">Discover EcoTrack</h2>
+  <p style="color:var(--muted);max-width:750px;">
+    Born from a hackathon dream, EcoTrack helps you track impact,
+    join challenges, and connect with a global eco-community — all in one simple app.
+  </p>
+</section>
+
+<!-- ================= VALUES ================= -->
+<section class="wrapper">
+  <div class="grid">
+    <div class="card">
+      <div class="icon">🌍</div>
+      <h4>Global Reach</h4>
+      <p>See your efforts contribute to worldwide eco-goals in real time.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h4>Smart Tools</h4>
+      <p>AI-driven insights make green living effortless and effective.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🍃</div>
+      <h4>United Efforts</h4>
+      <p>Join a passionate community turning small steps into big change.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROMISE ================= -->
+<section class="wrapper">
+  <div class="card" style="text-align:center;">
+    <p style="font-size:18px;">
+      <span style="color:#22c55e;font-weight:600;">Our Promise:</span>
+      Sustainability that’s fun, measurable, and within reach — powered by you, every day.
+    </p>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta">
+  <h2>Join Our Mission</h2>
+  <p>
+    EcoTrack is just the beginning. Be part of a growing community inspired to dream green.
+  </p>
+  <button onclick="location.href='/signup'">
+    Get Started with EcoTrack
+  </button>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <h4>🌿 EcoTrack</h4>
+      <p>Helping everyone track environmental impact and live sustainably.</p>
+      <p style="opacity:.6;font-size:13px;">
+        Created during a hackathon | Powered by innovation & teamwork
+      </p>
+    </div>
+
+    <div>
+      <h4>Quick Links</h4>
+      <p><a href="/">Home</a></p>
+      <p><a href="/how-it-works">How It Works</a></p>
+      <p><a href="/features">Features</a></p>
+      <p><a href="/contact">Contact</a></p>
+    </div>
+
+    <div>
+      <h4>Resources</h4>
+      <p><a href="#">Help</a></p>
+      <p><a href="#">Privacy Policy</a></p>
+      <p><a href="#">Terms</a></p>
+      <p><a href="#">FAQ</a></p>
+    </div>
+
+    <div>
+      <h4>Stay Updated</h4>
+      <div class="subscribe">
+        <input placeholder="Your email">
+        <button>Subscribe</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+function toggleMenu(){
+  document.getElementById("menu").classList.toggle("show");
+}
+
+const toggle = document.getElementById("themeToggle");
+
+if(localStorage.getItem("theme") === "dark"){
+  document.body.classList.add("dark");
+  if(toggle) toggle.textContent = "🌞";
+}
+
+if(toggle){
+  toggle.onclick = () => {
+    document.body.classList.toggle("dark");
+    if(document.body.classList.contains("dark")){
+      localStorage.setItem("theme","dark");
+      toggle.textContent = "🌞";
+    } else {
+      localStorage.setItem("theme","light");
+      toggle.textContent = "🌙";
+    }
+  };
+}
+</script>
+
+</body>
+</html>
+
+

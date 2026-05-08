@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>EcoTrack | Community Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="dark" style="background: #0f172a;">
+
+    {% include '_navbar.html' %}
+
+    <div class="activity-wrapper" style="max-width: 1200px; margin: 0 auto; gap: 30px;">
+        <aside class="sidebar" style="background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 25px;">
+            <div class="sidebar-title" style="color:#f8fafc; font-size:1.2rem; margin-bottom:25px;"><i class="fas fa-users" style="color:#3b82f6;"></i> Community Hub</div>
+            <a href="/community" class="side-link active" style="border-radius:10px;"><i class="fas fa-comments"></i> Discussions</a>
+            <a href="/community/events" class="side-link" style="border-radius:10px;"><i class="fas fa-calendar-alt"></i> Events</a>
+            <a href="/eco-tips" class="side-link" style="border-radius:10px;"><i class="fas fa-leaf"></i> Eco-Tips</a>
+
+            <div class="card" style="margin-top: 40px; background: linear-gradient(135deg, #059669 0%, #10b981 100%); text-align: left; border:none; box-shadow: 0 10px 15px -3px rgba(16,185,129,0.3);">
+                <p style="margin-bottom:5px; color:rgba(255,255,255,0.9);">Your Posts</p>
+                <h2 style="color: white; margin-bottom:15px; font-size:2rem;">{{ user_posts_count }}</h2>
+                <p style="margin-bottom:5px; color:rgba(255,255,255,0.9);">Events Joined</p>
+                <h2 style="color: white; font-size:2rem;">{{ user_events_joined }}</h2>
+            </div>
+        </aside>
+
+        <main class="activity-content">
+            <h2 class="page-title" style="color:#f8fafc; font-size:1.8rem; margin-bottom:20px;">Community Discussions</h2>
+
+            <!-- New Post Card -->
+            <div class="card" style="background: #1e293b; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 30px; padding: 25px;">
+                <form action="/add_post" method="POST" enctype="multipart/form-data">
+                    <div style="display:flex; gap:15px;">
+                        <img src="https://ui-avatars.com/api/?name=User&background=3b82f6&color=fff" style="border-radius:50%; width:45px; height:45px;">
+                        <textarea name="content" placeholder="Share your eco-journey or ask a question..." required
+                            style="flex:1; background:#0f172a; border:1px solid #334155; border-radius:12px; padding:15px; color:white; resize:none; font-family:'Inter', sans-serif; font-size:1rem; min-height:80px; transition: border-color 0.2s;"></textarea>
+                    </div>
+
+                    <div id="preview-container" style="display: none; margin-top: 15px; position: relative; padding-left: 60px;">
+                        <img id="image-preview" src="#" alt="Preview"
+                            style="max-width: 100%; border-radius: 12px; display: block; border: 1px solid #334155;">
+                        <button type="button" onclick="removeImage()"
+                            style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; display:flex; align-items:center; justify-content:center;"><i class="fas fa-times"></i></button>
+                    </div>
+
+                    <div style="display:flex; justify-content: space-between; align-items:center; margin-top:15px; padding-left: 60px;">
+                        <div style="color:#64748b; font-size:22px; display:flex; gap:20px; align-items: center;">
+                            <label for="image-upload" style="cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#3b82f6'" onmouseout="this.style.color='#64748b'" title="Attach Image">
+                                <i class="fas fa-image"></i>
+                            </label>
+                            <input type="file" id="image-upload" name="image" accept="image/*" style="display: none;"
+                                onchange="previewImage(this)">
+                        </div>
+                        <button type="submit" class="btn-green" style="padding:10px 25px; border-radius:10px; font-weight:600;"><i
+                                class="fas fa-paper-plane" style="margin-right:8px;"></i> Post</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Posts Stream -->
+            {% for post in posts %}
+            <div class="card" style="background: #1e293b; border: 1px solid #334155; border-radius: 16px; margin-bottom: 25px; padding: 25px; transition: transform 0.2s; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+                <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;">
+                    <img src="https://ui-avatars.com/api/?name={{ post.author | urlencode }}&background=059669&color=fff" style="border-radius:50%; width:45px; height:45px;">
+                    <div>
+                        <h4 style="margin:0; font-size:1.1rem; color:#f8fafc;">{{ post.author }}</h4>
+                        <small style="color:#64748b;">{{ post.created_at }}</small>
+                    </div>
+                </div>
+                <p style="color:#cbd5e1; font-size:1.05rem; line-height:1.6; margin-bottom:20px;">{{ post.content }}</p>
+
+                {% if post.image_url %}
+                <div style="margin-bottom: 20px;">
+                    <img src="{{ url_for('static', filename='uploads/' + post.image_url) }}"
+                        style="max-width: 100%; border-radius: 12px; border: 1px solid #334155;">
+                </div>
+                {% endif %}
+
+                <div style="border-top:1px solid #334155; padding-top:15px; display:flex; gap:20px;">
+                    <button style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:1rem; display:flex; align-items:center; gap:8px; transition: color 0.2s;" onmouseover="this.style.color='#10b981'" onmouseout="this.style.color='#94a3b8'">
+                        <i class="far fa-heart"></i> {{ post.likes }}
+                    </button>
+                    <button style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:1rem; display:flex; align-items:center; gap:8px; transition: color 0.2s;" onmouseover="this.style.color='#3b82f6'" onmouseout="this.style.color='#94a3b8'">
+                        <i class="far fa-comment"></i> Replay
+                    </button>
+                </div>
+
+                <!-- Comments Section -->
+                <div style="margin-top:20px; padding-top:20px; border-top: 1px solid #334155;">
+                    {% for comment in comments if comment.post_id == post.id %}
+                    <div style="margin-bottom:15px; display:flex; gap:12px;">
+                        <img src="https://ui-avatars.com/api/?name={{ comment.author | urlencode }}&background=3b82f6&color=fff" style="border-radius:50%; width:30px; height:30px;">
+                        <div style="background:#0f172a; padding:10px 15px; border-radius:12px; flex:1; border: 1px solid #1e293b;">
+                            <span style="font-weight:600; color:#f8fafc; display:block; margin-bottom:4px; font-size:0.9rem;">{{ comment.author }}</span>
+                            <span style="color:#cbd5e1; font-size:0.95rem;">{{ comment.comment }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <form action="/add_comment/{{ post.id }}" method="POST"
+                        style="display:flex; gap:12px; margin-top:15px;">
+                        <img src="https://ui-avatars.com/api/?name=User&background=64748b&color=fff" style="border-radius:50%; width:35px; height:35px;">
+                        <input type="text" name="comment" placeholder="Write a comment..." required
+                            style="flex:1; background:#0f172a; border:1px solid #334155; border-radius:20px; padding:10px 15px; color:white; font-size:0.95rem; transition: border-color 0.2s;">
+                        <button type="submit" class="btn-green" style="border-radius:20px; padding:10px 20px; font-weight:600;">Reply</button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div style="color: #94a3b8; padding: 40px 20px; background: #1e293b; border-radius: 16px; border: 1px dashed #334155; text-align: center;">
+                <i class="fas fa-comments" style="font-size:3rem; margin-bottom:15px; color:#475569;"></i><br>
+                No discussions yet. Be the first to start a conversation!
+            </div>
+            {% endfor %}
+        </main>
+    </div>
+
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById('image-preview');
+            const container = document.getElementById('preview-container');
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    container.style.display = 'block';
+                }
+
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeImage() {
+            const input = document.getElementById('image-upload');
+            const container = document.getElementById('preview-container');
+            const preview = document.getElementById('image-preview');
+
+            input.value = ""; // Clear the file input
+            preview.src = "#";
+            container.style.display = 'none';
+        }
+    </script>
+
+</body>
+
+</html>
